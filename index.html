@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Volleydrome: Free 3D Volleyball Game Online</title>
+<meta name="claude:search" content="A 3D indoor volleyball game. Pick a country team and play six a side against the computer, or a friend on the same keyboard, with official sets, cups, practice drills and special skills. A bright arena with full stands. Plays with a keyboard, a gamepad, or touch controls on a phone. Sports game, volleyball simulator.">
+<meta name="description" content="Play 6v6 volleyball in your browser, free. Pick your country and play the computer, or a friend on the same keyboard. Works on phones too, no download.">
+<link rel="canonical" href="https://rahulbihani.github.io/volleydrome/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Volleydrome">
+<meta property="og:title" content="Volleydrome: Free 3D Volleyball Game Online">
+<meta property="og:description" content="Play 6v6 volleyball in your browser, free. Pick your country and play the computer or a friend.">
+<meta property="og:url" content="https://rahulbihani.github.io/volleydrome/">
+<meta property="og:image" content="https://rahulbihani.github.io/volleydrome/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{ "@context": "https://schema.org", "@type": "VideoGame", "name": "Volleydrome", "url": "https://rahulbihani.github.io/volleydrome/", "image": "https://rahulbihani.github.io/volleydrome/share.jpg", "description": "A free 3D indoor volleyball game for the browser. Six a side, against the computer or a friend on the same keyboard.", "genre": "Sports", "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "playMode": ["SinglePlayer", "MultiPlayer"], "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" } }</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23ffd21f'/><path d='M16 1c-4 8-4 18 2 30M2 12c9-3 20-1 28 6M6 27c2-9 9-17 21-20' stroke='%230b0d12' stroke-width='2.4' fill='none'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,500..900&family=Barlow:wght@500;600;700&display=swap">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/" } }</script>
+<style>
+:root { --ink: #08090c; --panel: rgba(8, 9, 12, .9); --line: rgba(255, 255, 255, .16); --soft: #a9afba; --hit: #ffd21f; --two: #35d0ff; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--ink); color: #fff; font: 500 17px/1.4 Barlow, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, .big { font-family: Anybody, "Arial Black", sans-serif; font-stretch: 140%; font-weight: 900; line-height: 1; letter-spacing: -.01em; }
+canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
+button:focus-visible { outline: 3px solid var(--hit); outline-offset: 2px; }
+kbd { display: inline-block; min-width: 1.75em; padding: .1em .45em; border: 1px solid rgba(255,255,255,.45); background: #14161c; font: 700 .86em/1.4 Barlow, sans-serif; text-align: center; }
+.screen { position: fixed; inset: 0; display: none; }
+.screen.on { display: flex; }
+#loading, #title { flex-direction: column; justify-content: flex-end; padding: clamp(24px, 6vw, 72px); }
+#loading { background: var(--ink); z-index: 9; }
+#loading p { color: var(--soft); max-width: 34em; margin-top: 8px; }
+#loading .row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 12vh; }
+#loading .big { font-size: 44px; }
+#bar { position: absolute; left: 0; bottom: 0; height: 7px; width: 0; background: var(--hit); transition: width .25s; }
+#title { background: linear-gradient(transparent 35%, rgba(8,9,12,.92)); }
+#title h1 { font-size: min(8.2vw, 132px); }
+#title p { margin: 14px 0 26px; font-size: 20px; max-width: 30em; }
+#title a { align-self: flex-start; margin-top: 18px; padding: 8px 0; color: var(--soft); } #title a:focus-visible { outline: 3px solid var(--hit); outline-offset: 2px; }
+#title button { align-self: flex-start; font-weight: 700; font-size: 20px; padding: 6px 0; border-bottom: 3px solid var(--hit); }
+.side { flex-direction: column; width: min(560px, 100%); padding: clamp(24px, 5vh, 56px) clamp(20px, 4vw, 56px); background: var(--panel); overflow-y: auto; right: auto; }
+.side h2 { font-size: clamp(min(30px, 8.5vw), 4.2vw, 44px); margin-bottom: 26px; }
+.list { display: flex; flex-direction: column; }
+.item { display: grid; grid-template-columns: 1fr auto; gap: 2px 18px; align-items: center; padding: 13px 16px; margin: 0 -16px; border-bottom: 1px solid var(--line); }
+.item b { font-weight: 700; font-size: 20px; }
+#meter p:has(.gone) { visibility: hidden; }
+.item .val small { display: block; font-weight: 500; color: inherit; opacity: .75; }
+.item small { grid-column: 1; color: var(--soft); font-size: 15px; line-height: 1.35; }
+.item .val { grid-row: 1; grid-column: 2; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.item .val i { font-style: normal; width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--line); }
+.item .val span { min-width: 8.6em; text-align: center; }
+.item.sel { background: #fff; color: var(--ink); }
+.item.sel small { color: #3f444e; }
+.item.sel .val i { border-color: rgba(0,0,0,.35); }
+.item.go { margin-top: 18px; border: 0; background: var(--hit); color: var(--ink); }
+.item.go small { color: #4a3d05; }
+.item.go.sel { box-shadow: inset 0 0 0 3px #fff, 0 0 0 3px var(--ink); }
+.foot { margin-top: 22px; color: var(--soft); font-size: 15px; }
+#hud { position: fixed; inset: 0; pointer-events: none; display: none; }
+#hud.on { display: block; }
+#board { position: absolute; left: clamp(12px, 2vw, 28px); top: clamp(12px, 2vw, 28px); background: var(--panel); min-width: 268px; }
+#board .t { display: grid; grid-template-columns: 8px 1fr 18px 34px 54px; align-items: center; height: 42px; border-bottom: 1px solid var(--line); }
+#board .t > em { height: 100%; }
+#board .n { padding-left: 12px; font-weight: 700; font-size: 18px; }
+#board .n small { color: var(--soft); font-weight: 600; margin-left: 7px; font-size: 14px; }
+#board .s { width: 9px; height: 9px; border-radius: 50%; background: var(--hit); visibility: hidden; }
+#board .t.serve .s { visibility: visible; }
+#board .w { text-align: center; color: var(--soft); font-weight: 700; font-variant-numeric: tabular-nums; }
+#board .p { height: 100%; display: grid; place-items: center; background: #fff; color: var(--ink); font: 900 23px/1 Anybody, "Arial Black", sans-serif; font-stretch: 110%; }
+#board .info { padding: 6px 12px 7px 20px; font-size: 14px; font-weight: 600; color: var(--soft); }
+#board .info.hot { background: var(--hit); color: var(--ink); }
+#call { position: absolute; left: clamp(12px, 2vw, 28px); bottom: 200px; background: var(--panel); border-left: 8px solid var(--hit); padding: 14px 26px 15px 20px; opacity: 0; transform: translateX(-24px); transition: opacity .18s, transform .18s; }
+#call.on { opacity: 1; transform: none; }
+#call .big { font-size: clamp(28px, 4vw, 48px); }
+#call p { font-weight: 600; margin-top: 5px; }
+.hints { position: absolute; bottom: clamp(12px, 2vw, 26px); display: flex; gap: 7px 16px; flex-wrap: wrap; background: var(--panel); padding: 9px 14px; font-weight: 600; font-size: 16px; }
+#h0 { left: clamp(12px, 2vw, 28px); border-left: 5px solid var(--hit); } #h1 { right: clamp(12px, 2vw, 28px); border-left: 5px solid var(--two); }
+.hints:empty { display: none; }
+.word { position: absolute; bottom: 19vh; left: 50%; transform: translateX(-50%); font: 900 30px/1 Anybody, "Arial Black", sans-serif; font-stretch: 130%; opacity: 0; transition: opacity .3s; text-shadow: 0 2px 0 rgba(0,0,0,.7); }
+.word.on { opacity: 1; transition: none; }
+.two #w0 { left: 27%; } .two #w1 { left: 73%; }
+#meter { position: absolute; left: 50%; bottom: 11vh; width: min(360px, 74vw); transform: translateX(-50%); display: none; }
+#meter.on { display: block; } @media (max-width: 1260px), (max-height: 560px) { #meter { bottom: 225px; } }
+#meter div { position: relative; height: 24px; background: var(--panel); border: 2px solid #fff; }
+#meter .band { position: absolute; top: 0; bottom: 0; left: 72%; width: 19%; background: var(--hit); }
+#meter .needle { position: absolute; top: -8px; bottom: -8px; width: 5px; margin-left: -2px; background: #fff; box-shadow: 0 0 0 2px var(--ink); }
+#meter .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(255,255,255,.38); } #meter.grow .fill { background: var(--hit); } #meter.grow.full .fill { background: #7dff6a; } #meter.grow { width: min(270px, 60vw); } #meter.grow div { height: 14px; } #meter.grow p { margin-top: 6px; padding: 3px 11px; font-size: 15px; }
+#meter.grow .band, #meter.grow .needle { display: none; }
+#meter p { width: max-content; margin: 13px auto 0; padding: 5px 14px; background: var(--panel); font-weight: 600; }
+#lesson { position: absolute; top: clamp(12px, 2vw, 28px); left: 50%; transform: translateX(-50%); width: min(480px, calc(100vw - 24px)); background: var(--panel); border-left: 6px solid var(--hit); padding: 15px 20px; display: none; }
+#lesson.on { display: block; }
+#lesson b { font-size: 21px; display: block; } #lesson p { margin-top: 3px; } #lesson small { display: block; color: var(--soft); margin-top: 9px; font-size: 14px; }
+@media (max-width: 1080px) { #lesson { top: 158px; left: 12px; transform: none; } }
+#corner { position: absolute; right: clamp(12px, 2vw, 28px); top: clamp(12px, 2vw, 28px); display: flex; gap: 8px; pointer-events: auto; }
+#corner button { background: var(--panel); border: 1px solid var(--line); padding: 7px 13px; font-weight: 600; font-size: 15px; }
+#corner button:hover { background: #fff; color: var(--ink); }
+#result table, #cup table { border-collapse: collapse; width: 100%; margin: 4px 0 14px; } #result td, #result th, #cup td, #cup th { padding: 5px 4px; border-bottom: 1px solid var(--line); text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; } #result th:first-child, #result td:first-child { text-align: left; color: var(--soft); }
+.side .draw th { text-align: left !important; color: var(--hit) !important; padding-top: 14px; } .side .draw td { width: 44%; font-size: 15px; color: #fff !important; } .side .draw td:nth-child(2) { width: 12%; white-space: nowrap; } .side .draw td:first-child { text-align: left !important; } .side .draw td:last-child { text-align: right !important; } .side .draw td.lost { color: #8b919c !important; } .side .draw td.me { font-weight: 700; text-decoration: underline; text-decoration-color: var(--hit); text-underline-offset: 4px; }
+.cups { display: flex; gap: 22px; margin: 0 0 16px; } .cups div { text-align: center; font-size: 14px; color: var(--soft); } .cup { display: block; height: 58px; margin: 0 auto 6px; }
+.xp { height: 14px; border: 1px solid var(--line); margin: 0 0 7px; }
+.side > * { flex: none; } #records, #rewards, #goals, #history { width: min(680px, 100%); } #records h2, #rewards h2, #goals h2, #history h2 { margin-bottom: 18px; }
+.lvl { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; margin-bottom: 18px; } .lvl .big { font-size: 74px; } .lvl .big small { display: block; font: 700 16px/1 Barlow, sans-serif; color: var(--soft); margin-bottom: 6px; letter-spacing: 0; }
+#records .cups { justify-content: space-between; gap: 10px; } #records .cups div { display: grid; grid-template-columns: auto 1fr; column-gap: 9px; text-align: left; line-height: 1.3; } #records .cup { height: 40px; margin: 0; }
+.did { list-style: none; padding: 0; margin: -6px 0 12px; } .did li { display: flex; justify-content: space-between; padding: 3px 0; font-weight: 600; } .did li::before { content: "Goal done"; color: #7dff6a; margin-right: 12px; } .did span { margin-left: auto; color: var(--soft); }
+#result h2 { margin-bottom: 20px; } #result .sum { font-size: 17px; margin-bottom: 10px; } #result .lvl { margin-bottom: 0; } #result .lvl .big { font-size: 46px; } #result .item { padding-block: 10px; }
+.nxt { display: flex; align-items: center; gap: 8px; margin-top: 5px; } .nxt svg { width: 26px; } 
+.track { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; margin: 0 0 18px; } .track li { text-align: center; font-size: 13px; line-height: 1.3; padding: 7px 0 6px; border: 1px solid var(--line); } .track svg { display: block; width: 34px; margin: 0 auto 4px; } .track li b, .track li span { display: block; } .track li span { color: var(--soft); } .track li:not(.got):not(.next) svg { opacity: .38; } .track .got { background: rgba(255,255,255,.1); } .track .next { border-color: var(--hit); } .track .next span { color: var(--hit); }
+#goals h3 { display: flex; justify-content: space-between; align-items: baseline; font-size: 18px; margin: 10px 0 2px; } #goals h3 span { font-size: 14px; font-weight: 600; color: var(--soft); }
+.goal { display: grid; grid-template-columns: 1fr 130px 76px; gap: 14px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 16px; } .goal b { font-weight: 600; } .goal i { height: 8px; background: rgba(255,255,255,.14); } .goal em { display: block; height: 100%; background: var(--hit); } .goal span { text-align: right; font-size: 14px; color: var(--soft); white-space: nowrap; } .goal.done em { background: #7dff6a; } .goal.done span { color: #7dff6a; font-weight: 700; }
+.recent { width: 100%; border-collapse: collapse; margin-bottom: 18px; } .recent td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--line); font-weight: 600; } .recent td:first-child { color: var(--soft); } .recent td.won { color: #7dff6a; } .recent td:last-child { text-align: right; color: var(--soft); }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; margin-bottom: 8px; } .facts div { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); font-weight: 600; } .facts dt { color: var(--soft); } .facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .track { grid-template-columns: repeat(5, 1fr); } .facts { grid-template-columns: 1fr; } .goal { grid-template-columns: 1fr 60px 64px; } } .xp i { display: block; height: 100%; background: var(--hit); }
+#board .t.solo { grid-template-columns: 8px 1fr 54px; }
+#speed { position: absolute; right: clamp(12px, 2vw, 28px); bottom: 200px; text-align: right; background: var(--panel); border-right: 8px solid var(--hit); padding: 10px 20px 12px 24px; opacity: 0; transition: opacity .18s; } #speed.on { opacity: 1; } #speed .big { font-size: clamp(24px, 3vw, 38px); } #speed p { font-weight: 600; color: var(--soft); }
+#s0, #s1 { position: absolute; bottom: calc(clamp(12px, 2vw, 26px) + 52px); width: min(410px, 46vw); background: var(--panel); padding: 9px 12px 11px; display: none; } #s0 { left: clamp(12px, 2vw, 28px); border-left: 5px solid var(--hit); } #s1 { right: clamp(12px, 2vw, 28px); border-left: 5px solid var(--two); } #s0.on, #s1.on { display: block; }
+.en { display: grid; grid-template-columns: auto 1fr 28px; align-items: center; gap: 10px; font-size: 14px; } .en i { height: 9px; background: rgba(255,255,255,.16); } .en em { display: block; height: 100%; background: #7dff6a; } .en span { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; min-height: 58px; } .cards p { grid-column: 1 / -1; align-self: center; color: var(--soft); font-size: 14px; }
+.cards div { border: 2px solid rgba(255,255,255,.2); border-top-color: var(--c); padding: 5px 8px 6px; font-size: 14px; line-height: 1.25; display: grid; grid-template-columns: auto 1fr; align-content: space-between; } .cards b { grid-column: 1 / -1; grid-row: 2; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cards span { text-align: right; color: var(--soft); font-weight: 700; } .cards .poor { opacity: .42; } .cards .armed { background: var(--c); border-color: var(--c); color: var(--ink); } .cards .armed span { color: var(--ink); } .cards .armed kbd { background: #fff; }
+#boost { position: absolute; left: 50%; top: 21vh; transform: translateX(-50%); text-align: center; opacity: 0; transition: opacity .3s; text-shadow: 0 2px 0 rgba(0,0,0,.75), 0 0 14px rgba(0,0,0,.5); white-space: nowrap; } #boost.on { opacity: 1; transition: none; } #boost .big { font-size: clamp(30px, 5vw, 62px); color: var(--c); } #boost p { font-weight: 700; margin-top: 4px; }
+#skills, #keys, #terms, #tactics { width: min(620px, 100%); } #tactics .val span { max-width: 230px; } #terms h3 { font-size: 18px; margin: 18px 0 2px; } .terms { margin: 0; } .terms div { display: grid; grid-template-columns: 150px 1fr; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); } .terms dt { font-weight: 700; } .terms dd { margin: 0; line-height: 1.35; } .terms small { display: block; color: var(--soft); margin-top: 2px; } @media (max-width: 480px) { .terms div { grid-template-columns: 1fr; gap: 2px; } }
+#skills, #keys { width: min(620px, 100%); } #skills h3 { font-size: 18px; margin: 12px 0 2px; } .sk { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); } .sk p { color: var(--soft); font-size: 15px; line-height: 1.3; } .sk span { font-weight: 700; border-left: 4px solid var(--c); padding-left: 8px; min-width: 38px; }
+#keys .item { padding-block: 7px; } #keys .item b { font-size: 17px; } #keys .item .val span { min-width: 0; } #keys .item.sel kbd { background: #fff; border-color: var(--ink); }
+.flag { width: 1.5em; height: 1em; vertical-align: -.12em; margin-right: .3em; outline: 1px solid rgba(255,255,255,.35); }
+canvas#view { touch-action: none; }
+@media (max-width: 1000px) { .cards b { white-space: normal; line-height: 1.1; } .cards div { padding-inline: 6px; } }
+#replay { position: absolute; left: 50%; bottom: clamp(16px, 5vh, 48px); transform: translateX(-50%); background: var(--panel); border-top: 5px solid var(--hit); padding: 10px 22px; text-align: center; font-weight: 600; display: none; } #replay.on { display: block; } #replay .big { font-size: 28px; margin-bottom: 4px; }
+.replaying .hints, .replaying #corner, .replaying #meter, .replaying #call, .replaying #speed, .replaying #s0, .replaying #s1, .replaying #boost { display: none; }
+.sum { font-size: 19px; margin: -10px 0 18px; }
+#keys table { width: 100%; border-collapse: collapse; } #keys td, #keys th { text-align: left; padding: 9px 8px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; } #keys p { margin: 14px 0; }
+#fail { z-index: 10; background: var(--ink); align-items: center; justify-content: center; padding: 32px; } #fail div { max-width: 34em; } #fail h2 { font-size: 34px; margin-bottom: 14px; }
+@media (max-width: 640px) { #board { top: 62px; } #lesson { top: 206px; } .side h2 { font-size: 27px; } .item .val span { min-width: 6.4em; } }
+.tguide dt { font-weight: 700; font-size: 18px; } .tguide dd { margin: 2px 0 12px; color: var(--soft); }
+/* Touch: thumbs at the bottom, readouts above them. */
+body:not(.touch) .tc, .touch .kb { display: none !important; }
+#stick, #pad { display: none; }
+.touch { --l: max(12px, env(safe-area-inset-left)); --r: max(12px, env(safe-area-inset-right)); --t: max(12px, env(safe-area-inset-top)); --b: max(14px, env(safe-area-inset-bottom)); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.touch button { touch-action: manipulation; }
+.touch .side { padding-left: max(20px, env(safe-area-inset-left)); padding-bottom: max(28px, env(safe-area-inset-bottom)); }
+.touch .item { min-height: 48px; } .touch .item .val i { width: 44px; height: 44px; font-size: 22px; }
+.touch #start { padding: 12px 0; }
+.touch #corner { right: var(--r); top: var(--t); } .touch #corner button { min-height: 44px; padding-inline: 16px; }
+.touch #board { left: var(--l); top: calc(var(--t) + 52px); }
+.touch #skip { display: block; pointer-events: auto; min-height: 44px; margin: 6px 0 -8px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.touch #hud:not(.two) #stick { display: block; position: absolute; left: var(--l); bottom: var(--b); width: 136px; height: 136px; border-radius: 50%; background: rgba(8,9,12,.62); border: 2px solid rgba(255,255,255,.45); pointer-events: auto; touch-action: none; }
+#stick i { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px; border-radius: 50%; background: #fff; opacity: .85; } #stick.down i { background: var(--hit); opacity: 1; }
+.touch #hud:not(.two) #pad { display: block; }
+#pad button { position: static; pointer-events: auto; touch-action: none; text-align: center; font-weight: 700; line-height: 1.1; background: var(--panel); border: 2px solid rgba(255,255,255,.45); } #pad button.off { display: none; }
+#pad .big1 { position: absolute; right: var(--r); bottom: calc(var(--b) + 8px); width: 112px; height: 112px; border-radius: 50%; font-size: 21px; background: var(--hit); border-color: var(--ink); color: var(--ink); } #pad .big1.dim { background: var(--panel); color: var(--soft); border-color: var(--line); }
+#pad .small { position: absolute; right: calc(var(--r) + 120px); bottom: calc(var(--b) + 8px); width: 104px; display: flex; flex-direction: column-reverse; gap: 8px; } #pad .small button { min-height: 48px; padding: 4px 6px; font-size: 15px; }
+#pad .picks { position: absolute; left: var(--l); right: var(--r); bottom: calc(var(--b) + 236px); display: flex; gap: 7px; } #pad .picks button { flex: 1; min-height: 46px; font-size: 15px; }
+#pad button.down, #pad button.lit { background: #fff; color: var(--ink); border-color: #fff; }
+.touch #hud:not(.two) #s0 { left: var(--l); right: var(--r); width: auto; bottom: calc(var(--b) + 146px); } .touch .cards p { display: none; } .touch .cards { min-height: 0; margin-top: 5px; } .touch .cards kbd { display: none; } .touch .cards div { pointer-events: auto; min-height: 46px; touch-action: none; } .touch .cards b { grid-row: 1; grid-column: 1; margin: 0; } .touch .cards { gap: 6px; } .touch .cards b { overflow: visible; font-size: 13.5px; }
+.touch #hud:not(.two) #h0 { left: 50%; transform: translateX(-50%); bottom: calc(var(--b) + 240px); width: max-content; max-width: 90vw; }
+.touch #boost { top: calc(var(--t) + 200px); }
+.touch #meter { bottom: calc(var(--b) + 250px); }
+.touch .word { bottom: calc(var(--b) + 292px); }
+.touch #call { left: var(--l); bottom: auto; top: calc(var(--t) + 184px); padding: 10px 18px 11px 14px; } .touch #speed { right: var(--r); bottom: auto; top: calc(var(--t) + 268px); padding: 7px 14px 8px 18px; }
+.touch #lesson { top: calc(var(--t) + 184px); padding: 11px 16px; }
+.touch.replaying #stick, .touch.replaying #pad, .replaying #h0 { display: none !important; }
+/* The drill's instructions stay up, so its results go below them. */
+.touch #speed, .touch.drill #call { top: calc(var(--t) + 312px); } .touch.drill #speed { top: calc(var(--t) + 392px); }
+/* Lessons and drills have no skill cards, so everything can sit lower. */
+@media (orientation: portrait) { .touch.coached #pad .picks { bottom: calc(var(--b) + 152px); } .touch.coached #meter { bottom: calc(var(--b) + 160px); } .touch.coached .word { bottom: calc(var(--b) + 206px); } }
+@media (max-width: 385px) { .touch #hud:not(.two) #stick { width: 120px; height: 120px; } #pad .big1 { width: 100px; height: 100px; font-size: 19px; } #pad .small { right: calc(var(--r) + 107px); width: 96px; } }
+@media (orientation: landscape) {
+  .touch #board { top: var(--t); min-width: 236px; } .touch #board .t { height: 34px; } .touch #board .info { padding-block: 3px 4px; }
+  .touch #hud:not(.two) #s0 { left: calc(var(--l) + 150px); right: calc(var(--r) + 238px); bottom: var(--b); }
+  #pad .picks { left: calc(var(--l) + 150px); right: calc(var(--r) + 238px); bottom: calc(var(--b) + 96px); }
+  .touch #hud:not(.two) #h0 { left: calc(var(--l) + 150px); transform: none; bottom: calc(var(--b) + 98px); }
+  .touch #meter { bottom: calc(var(--b) + 106px); } .touch #meter.grow { bottom: calc(var(--b) + 98px); } .touch .word { bottom: calc(var(--b) + 160px); }
+  .touch #lesson, .touch #call { left: calc(var(--l) + 266px); top: var(--t); transform: none; } .touch #lesson { width: auto; right: calc(var(--r) + 214px); font-size: 15px; line-height: 1.3; } .touch #lesson b { font-size: 18px; } .touch #call .big { font-size: 24px; }
+  .touch.drill #call { top: calc(var(--t) + 104px); } .touch #speed, .touch.drill #speed { top: calc(var(--t) + 56px); } .touch #boost { top: calc(var(--t) + 104px); }
+}
+/* Commentary and the coach */
+#say { position: absolute; top: clamp(12px, 2vw, 28px); left: 50%; transform: translateX(-50%); max-width: min(520px, calc(100vw - 700px)); background: var(--panel); padding: 8px 16px 9px; font-weight: 600; text-align: center; opacity: 0; transition: opacity .2s; } #say.on { opacity: 1; }
+#coach { position: absolute; right: clamp(12px, 2vw, 28px); top: calc(clamp(12px, 2vw, 28px) + 50px); width: min(340px, calc(100vw - 24px)); display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 13px; background: var(--panel); border-right: 8px solid var(--hit); padding: 0 14px 0 0; opacity: 0; transform: translateX(24px); transition: opacity .2s, transform .2s; } #coach.on { opacity: 1; transform: none; }
+#coach img { width: 82px; height: 92px; object-fit: cover; display: block; } #coach div { padding: 9px 0 10px; } #coach div:first-child { padding-left: 14px; } #coach small { font-weight: 700; color: var(--soft); font-size: 14px; } #coach p { font-weight: 600; font-size: 16px; line-height: 1.3; }
+.replaying #say, .replaying #coach { display: none; }
+@media (max-width: 1080px) { #say { top: 158px; left: clamp(12px, 2vw, 28px); transform: none; max-width: 400px; text-align: left; } }
+/* Before the match, in the manner of a television broadcast */
+#intro { position: fixed; inset: 0; display: none; padding: clamp(16px, 4vh, 44px) clamp(16px, 5vw, 80px); overflow-y: auto; z-index: 3; } #intro.on { display: flex; flex-direction: column; }
+#intro.squad { background: linear-gradient(104deg, rgba(7,12,34,.95) 0 58%, rgba(7,12,34,.72) 58% 72%, rgba(7,12,34,.2) 72%); }
+.ihead { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; } .ihead span { font-weight: 700; font-size: 17px; } .ihead .big { background: #060b22; padding: 11px 18px 12px; font-size: clamp(20px, 2.6vw, 32px); }
+.slab { display: flex; align-items: stretch; height: clamp(44px, 8vh, 66px); } .slab .flag { width: auto; height: 100%; margin: 0; outline: 0; vertical-align: top; clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%); } .slab .big { display: grid; place-items: center; padding: 0 24px; margin-left: -3px; font-size: clamp(22px, 3.4vw, 42px); clip-path: polygon(4% 0, 100% 0, 100% 100%, 0 100%); white-space: nowrap; }
+#intro.squad .slab { margin: clamp(10px, 2.4vh, 24px) 0; }
+#subs .big, #subs h1, #subs h2 { font-size: clamp(26px, 3.4vw, 44px); }
+.six { display: grid; grid-template-columns: minmax(110px, 142px) minmax(260px, 430px) minmax(200px, 290px); gap: 10px 26px; align-items: start; } .six .lead { display: grid; gap: 10px; }
+.cards6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+#intro figure { margin: 0; background: #0b1430; border-bottom: 4px solid var(--k); } #intro figure img { display: block; width: 100%; height: clamp(84px, 19vh, 158px); object-fit: cover; object-position: 50% 0; } #intro .cards6 img, #intro .lead figure:not(.boss) img { height: clamp(78px, 17.6vh, 150px); } #intro figcaption { padding: 5px 9px 7px; } #intro figcaption span { display: flex; align-items: center; justify-content: space-between; min-height: 24px; } #intro figcaption b { font-size: 18px; } #intro i { font-style: normal; font-weight: 600; font-size: 14px; color: #aab6d8; }
+.shirt { width: 34px; height: 28px; } .shirt text { font: 700 11px Barlow, sans-serif; text-anchor: middle; }
+.res h3 { font-size: 18px; margin-bottom: 6px; } .res p { display: grid; grid-template-columns: 112px 40px 1fr; align-items: center; padding: 6px 10px; margin-bottom: 6px; background: #0b1430; } .res b { font-size: 17px; }
+#intro.versus { justify-content: space-between; background: linear-gradient(rgba(4,7,22,.55), transparent 28%, transparent 60%, rgba(4,7,22,.8)); } .bar { align-self: center; text-align: center; margin-top: auto; margin-bottom: 20px; } .bar p { font-weight: 700; font-size: 18px; margin-bottom: 10px; } .bar > div { display: flex; align-items: center; gap: 18px; justify-content: center; } .bar span { font-weight: 700; font-size: 22px; } .bar .slab:last-child { flex-direction: row-reverse; } .bar .slab:last-child .flag { clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%); } .bar .slab:last-child .big { clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); margin: 0 -3px 0 0; }
+.inext { align-self: flex-end; margin-top: 14px; padding: 9px 16px; background: var(--panel); border: 1px solid var(--line); font-weight: 600; min-height: 44px; }
+/* The draw */
+#cup.wide { width: min(1080px, 100%); } .tree { display: none; margin: 0 0 20px; }
+@media (min-width: 900px) { #cup.wide .tree { display: block; } #cup.wide .draw { display: none; } #cup.wide .list { max-width: 520px; } }
+.heads, .branches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 34px; } .heads { font-weight: 700; font-size: 15px; margin-bottom: 12px; text-align: center; } .heads .now { background: var(--hit); color: var(--ink); } .heads span { padding: 3px 0; }
+.col { display: flex; flex-direction: column; justify-content: space-around; gap: 26px; } .tie { display: grid; gap: 14px; position: relative; } .chip { display: grid; grid-template-columns: 48px 1fr 26px; align-items: center; height: 34px; background: #16244f; font-weight: 700; } .chip .flag { width: 48px; height: 34px; margin: 0; } .chip b { padding-left: 10px; } .chip i { font-style: normal; text-align: center; font-size: 19px; } .chip.lost { opacity: .5; } .chip.me { background: #fff; color: var(--ink); } .chip.empty { background: rgba(255,255,255,.1); }
+.tie::after { content: ""; position: absolute; left: 100%; top: 17px; bottom: 17px; width: 14px; border: 2px solid rgba(255,255,255,.65); border-left: 0; } .tie::before { content: ""; position: absolute; left: calc(100% + 14px); top: 50%; width: 18px; border-top: 2px solid rgba(255,255,255,.65); } .r .tie::after { left: auto; right: 100%; border: 2px solid rgba(255,255,255,.65); border-right: 0; } .r .tie::before { left: auto; right: calc(100% + 14px); } .last { gap: 8px; justify-content: center; } .last .cup { height: 74px; }
+/* Substitutions */
+#subs .item { grid-template-columns: 1fr auto; } .fitbar { display: inline-block; width: 70px; height: 9px; background: rgba(128,128,128,.45); margin: 0 8px; } .fitbar i { display: block; width: auto !important; height: 100% !important; border: 0 !important; } #subs .val span { min-width: 0; }
+.touch #say { left: var(--l); right: var(--r); top: calc(var(--t) + 178px); transform: none; max-width: none; width: max-content; max-width: calc(100vw - 24px); padding: 6px 12px 7px; font-size: 15px; text-align: left; }
+.touch #coach { left: var(--l); right: var(--r); top: calc(var(--t) + 236px); width: auto; max-width: 420px; } .touch #coach img { width: 62px; height: 70px; } .touch #coach p { font-size: 15px; }
+.touch #call { top: calc(var(--t) + 232px); } .touch #speed { top: calc(var(--t) + 332px); }
+@media (max-width: 760px) and (orientation: portrait) {
+  #intro.squad { background: rgba(7,12,34,.93); } .six { grid-template-columns: 1fr 1fr 1fr; gap: 8px; } .six .lead { display: contents; } .cards6 { display: contents; } .six figure img, #intro .cards6 img, #intro .lead figure:not(.boss) img { height: 96px !important; } .res { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; } .res h3 { grid-column: 1 / -1; } .res p { grid-template-columns: 1fr 34px; padding: 4px 8px; } .res p b { grid-column: 1 / -1; font-size: 16px; } #intro figcaption b { font-size: 16px; } #intro figcaption i { font-size: 12.5px; line-height: 1.1; }
+  .bar > div { flex-direction: column; gap: 8px; } .ihead { gap: 8px; }
+}
+@media (orientation: landscape) { .touch #say { left: calc(var(--l) + 250px); right: auto; top: calc(var(--t) + 52px); max-width: calc(100vw - 290px); } .touch #coach { left: auto; right: var(--r); top: calc(var(--t) + 96px); width: 330px; } .touch #call { top: calc(var(--t) + 96px); } }
+@media (max-height: 480px) and (orientation: landscape) { #intro { padding-block: 10px; } #intro.squad .slab { margin: 8px 0; height: 34px; } .six { grid-template-columns: 116px minmax(0, 1fr) 224px; gap: 6px 14px; } .six .lead, .cards6 { gap: 6px; } #intro figure img, #intro .cards6 img, #intro .lead figure:not(.boss) img { height: 58px; } #intro figcaption { padding: 1px 7px 3px; } #intro figcaption b { font-size: 15px; line-height: 1.1; } .shirt { width: 26px; height: 21px; } .res h3 { font-size: 15px; margin: 0 0 3px; } .res p { padding: 1px 8px; margin-bottom: 3px; grid-template-columns: 92px 30px 1fr; } .res b { font-size: 15px; } #intro i { font-size: 12.5px; } #intro .inext { position: absolute; right: 16px; top: 8px; margin: 0; } }
+@media (prefers-reduced-motion: reduce) { #call, .word { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Volleyball court"></canvas>
+<div id="hud">
+  <div id="board"></div>
+  <div id="corner"><button id="bcam">Camera <kbd class="kb">C</kbd></button><button id="bpause">Pause <kbd class="kb">Esc</kbd></button></div>
+  <div id="lesson" role="status"></div>
+  <div id="say" role="status"></div><div id="coach" role="status"></div>
+  <div id="call" role="status"></div>
+  <div id="speed" role="status"></div>
+  <div id="replay"><div class="big">Replay</div><span class="kb"><kbd>P</kbd> or <kbd>Enter</kbd> to skip</span><span class="tc">Tap to skip</span></div>
+  <div id="boost" role="status"></div><div id="s0"></div><div id="s1"></div>
+  <div class="word" id="w0"></div><div class="word" id="w1"></div>
+  <div id="meter"><div><span class="fill"></span><span class="band"></span><span class="needle"></span></div><p></p></div>
+  <div class="hints" id="h0"></div><div class="hints" id="h1"></div>
+  <div id="stick" aria-label="Move and aim"><i></i></div>
+  <div id="pad"><button class="big1"></button><div class="small"><button></button><button></button></div><div class="picks"><button></button><button></button><button></button><button></button></div></div>
+</div>
+<div id="intro" role="status"></div>
+<section class="screen on" id="loading"><h2>Loading the hall</h2><p id="tip"></p><div class="row"><span id="stage">Fetching the 3D engine</span><span class="big" id="pct">0%</span></div><span id="bar"></span></section>
+<section class="screen" id="title"><h1>Volleydrome</h1><p>Six-a-side volleyball in your browser. Free, nothing to install.</p><button id="start"><span class="kb">Press Enter to start</span><span class="tc">Tap to start</span></button><a id="guide" href="how-to-play.html">How to play</a></section>
+<section class="screen side" id="menu"></section>
+<section class="screen side" id="setup"></section>
+<section class="screen side" id="cup"></section>
+<section class="screen side" id="practice"></section>
+<section class="screen side" id="records"></section>
+<section class="screen side" id="rewards"></section>
+<section class="screen side" id="goals"></section>
+<section class="screen side" id="skills"></section>
+<section class="screen side" id="terms"></section>
+<section class="screen side" id="tactics"></section>
+<section class="screen side" id="history"></section>
+<section class="screen side" id="options"></section>
+<section class="screen side" id="subs"></section>
+<section class="screen side" id="keys"></section>
+<section class="screen side" id="pause"></section>
+<section class="screen side" id="result"></section>
+<section class="screen" id="fail"><div><h2>The game could not start</h2><p id="why"></p></div></section>
+<noscript><p style="position:fixed;inset:40% 10%;z-index:20">Volleydrome needs JavaScript turned on.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
